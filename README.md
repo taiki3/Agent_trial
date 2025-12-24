@@ -1,0 +1,2 @@
+# Agent_trial
+ノンエンジニアでもClaude code on webで自然言語だけでエージェントAIを作れる状態を目指す試み
