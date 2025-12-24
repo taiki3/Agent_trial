@@ -50,6 +50,7 @@ Claude Code（Web版 or CLI）でこのリポジトリを開いてください�
 | translator | 日英翻訳エージェント | `/run-agent translator` |
 | summarizer | 文章要約エージェント | `/run-agent summarizer` |
 | code-reviewer | コードレビューエージェント | `/run-agent code-reviewer` |
+| deep-research | 深い調査エージェント（Gemini API使用） | `/run-agent deep-research` |
 
 ## エージェントの作り方
 
@@ -68,17 +69,24 @@ Claude Code（Web版 or CLI）でこのリポジトリを開いてください�
 Agent_trial/
 ├── README.md           # このファイル
 ├── CLAUDE.md           # Claude Code用プロジェクト指示書
+├── requirements.txt    # Python依存パッケージ
+├── .env.example        # 環境変数テンプレート
 ├── .claude/
-│   └── commands/       # スラッシュコマンド定義
-│       ├── create-agent.md
-│       ├── list-agents.md
-│       └── run-agent.md
+│   ├── commands/       # スラッシュコマンド定義
+│   │   ├── create-agent.md
+│   │   ├── list-agents.md
+│   │   └── run-agent.md
+│   └── skills/         # スキル定義
+│       └── deep-research.md
+├── tools/              # 外部API連携ツール
+│   └── gemini_search.py
 ├── agents/             # あなたが作ったエージェント
 │   └── _template.md    # エージェント定義テンプレート
 └── examples/           # サンプルエージェント
     ├── translator.md
     ├── summarizer.md
-    └── code-reviewer.md
+    ├── code-reviewer.md
+    └── deep-research.md
 ```
 
 ## エージェント定義ファイルの書き方
@@ -109,12 +117,42 @@ Agent_trial/
 守るべきルール
 ```
 
+## スキル
+
+スキルは、外部APIと連携した高度な機能を提供します。
+
+### Deep Research スキル
+
+Gemini の Web Search API を使って、トピックを深く調査します。
+
+**セットアップ：**
+
+```bash
+# 1. 依存パッケージをインストール
+pip install -r requirements.txt
+
+# 2. Gemini APIキーを設定
+# https://aistudio.google.com/app/apikey で取得
+export GEMINI_API_KEY="your-api-key"
+
+# 3. 動作確認
+python tools/gemini_search.py "テスト検索"
+```
+
+**使い方：**
+```
+/run-agent deep-research
+```
+
+調査したいトピックを伝えると、複数の観点から検索し、構造化されたレポートを作成します。
+
 ## 活用アイデア
 
 - **業務効率化**: 定型メール作成、報告書フォーマット変換
 - **学習サポート**: 問題出題エージェント、解説エージェント
 - **情報整理**: ブックマーク整理、ニュース要約
 - **クリエイティブ**: ブログ記事作成、キャッチコピー生成
+- **調査・リサーチ**: 市場調査、技術動向調査（Deep Research使用）
 
 ## ライセンス
 

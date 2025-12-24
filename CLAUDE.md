@@ -14,17 +14,24 @@
 Agent_trial/
 ├── CLAUDE.md          # このファイル（プロジェクト指示書）
 ├── README.md          # ユーザー向けガイド
+├── requirements.txt   # Python依存パッケージ
+├── .env.example       # 環境変数テンプレート
 ├── .claude/
-│   └── commands/      # カスタムスラッシュコマンド
-│       ├── create-agent.md   # /create-agent: 新規エージェント作成
-│       ├── list-agents.md    # /list-agents: エージェント一覧
-│       └── run-agent.md      # /run-agent: エージェント実行
+│   ├── commands/      # カスタムスラッシュコマンド
+│   │   ├── create-agent.md   # /create-agent: 新規エージェント作成
+│   │   ├── list-agents.md    # /list-agents: エージェント一覧
+│   │   └── run-agent.md      # /run-agent: エージェント実行
+│   └── skills/        # スキル定義
+│       └── deep-research.md  # Deep Researchスキル
+├── tools/             # 外部API連携ツール
+│   └── gemini_search.py      # Gemini Web Search API
 ├── agents/            # ユーザー定義エージェントの保存先
 │   └── _template.md   # エージェント定義テンプレート
 └── examples/          # サンプルエージェント
     ├── translator.md      # 翻訳エージェント
     ├── summarizer.md      # 要約エージェント
-    └── code-reviewer.md   # コードレビューエージェント
+    ├── code-reviewer.md   # コードレビューエージェント
+    └── deep-research.md   # Deep Researchエージェント
 ```
 
 ## エージェント作成の流れ
@@ -77,3 +84,35 @@ Agent_trial/
 - `/create-agent` - 新しいエージェントを対話形式で作成
 - `/list-agents` - 作成済みエージェントの一覧を表示
 - `/run-agent <名前>` - 指定したエージェントを実行
+
+## スキル
+
+スキルは、特定のタスクに特化した高度な機能を提供します。
+`.claude/skills/` ディレクトリに定義されています。
+
+### deep-research
+
+Gemini の Web Search API を活用した深い調査スキル。
+トピックを多角的に調査し、構造化されたレポートを作成します。
+
+**使い方：**
+1. 調査したいトピックを伝える
+2. スキルが自動的に複数の検索クエリを設計
+3. Gemini API で情報収集
+4. 構造化されたレポートを作成
+
+**セットアップ：**
+```bash
+pip install -r requirements.txt
+export GEMINI_API_KEY="your-api-key"
+```
+
+## 外部ツール
+
+### tools/gemini_search.py
+
+Gemini の grounding with Google Search 機能を使用した検索ツール。
+
+```bash
+python tools/gemini_search.py "検索クエリ"
+```
