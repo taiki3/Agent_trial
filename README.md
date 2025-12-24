@@ -135,7 +135,12 @@ pip install -r requirements.txt
 # https://aistudio.google.com/app/apikey で取得
 export GEMINI_API_KEY="your-api-key"
 
-# 3. 動作確認
+# 3. (オプション) Cloudflare AI Gateway経由で使う場合
+# キャッシュ・レート制限・ログ機能が利用可能
+export CLOUDFLARE_ACCOUNT_ID="your-account-id"
+export CLOUDFLARE_GATEWAY_ID="your-gateway-id"
+
+# 4. 動作確認
 python tools/gemini_search.py "テスト検索"
 ```
 

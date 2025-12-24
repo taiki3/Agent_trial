@@ -105,6 +105,10 @@ Gemini の Web Search API を活用した深い調査スキル。
 ```bash
 pip install -r requirements.txt
 export GEMINI_API_KEY="your-api-key"
+
+# Cloudflare AI Gateway経由で使う場合（オプション）
+export CLOUDFLARE_ACCOUNT_ID="your-account-id"
+export CLOUDFLARE_GATEWAY_ID="your-gateway-id"
 ```
 
 ## 外部ツール
@@ -112,6 +116,7 @@ export GEMINI_API_KEY="your-api-key"
 ### tools/gemini_search.py
 
 Gemini の grounding with Google Search 機能を使用した検索ツール。
+Cloudflare AI Gateway経由で呼び出すことで、キャッシュ・レート制限・ログ機能が利用可能。
 
 ```bash
 python tools/gemini_search.py "検索クエリ"

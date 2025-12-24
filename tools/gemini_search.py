@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
 """
-Gemini Web Search API クライアント
+Gemini Web Search API クライアント（Cloudflare AI Gateway対応）
 
 Gemini の grounding with Google Search 機能を使用して
 ウェブ検索を実行し、結果を返します。
 
+Cloudflare AI Gateway経由で呼び出すことで、
+キャッシュ・レート制限・ログ機能が利用可能です。
+
 使用方法:
+    # 直接Gemini APIを使う場合
     export GEMINI_API_KEY="your-api-key"
+    python gemini_search.py "検索クエリ"
+
+    # Cloudflare AI Gateway経由で使う場合
+    export GEMINI_API_KEY="your-api-key"
+    export CLOUDFLARE_ACCOUNT_ID="your-account-id"
+    export CLOUDFLARE_GATEWAY_ID="your-gateway-id"
     python gemini_search.py "検索クエリ"
 
 必要なパッケージ:
@@ -25,6 +35,20 @@ except ImportError:
     print("エラー: google-generativeai パッケージがインストールされていません")
     print("インストール: pip install google-generativeai")
     sys.exit(1)
+
+
+def get_cloudflare_base_url() -> Optional[str]:
+    """
+    Cloudflare AI Gateway のベースURLを取得
+
+    環境変数が設定されていない場合は None を返す（直接APIを使用）
+    """
+    account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+    gateway_id = os.environ.get("CLOUDFLARE_GATEWAY_ID")
+
+    if account_id and gateway_id:
+        return f"https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/google-ai-studio"
+    return None
 
 
 def search_with_gemini(
@@ -51,7 +75,23 @@ def search_with_gemini(
             "success": False
         }
 
-    genai.configure(api_key=api_key)
+    # Cloudflare AI Gateway の設定
+    cloudflare_base_url = get_cloudflare_base_url()
+
+    if cloudflare_base_url:
+        # Cloudflare AI Gateway経由
+        from google.api_core import client_options
+        genai.configure(
+            api_key=api_key,
+            client_options=client_options.ClientOptions(
+                api_endpoint=cloudflare_base_url
+            )
+        )
+        gateway_info = f"Cloudflare AI Gateway経由: {cloudflare_base_url}"
+    else:
+        # 直接Gemini API
+        genai.configure(api_key=api_key)
+        gateway_info = "直接Gemini API"
 
     # Google Search ツールを有効化
     google_search_tool = Tool.from_google_search_retrieval(
@@ -93,6 +133,7 @@ def search_with_gemini(
             "success": True,
             "query": query,
             "response": response.text,
+            "gateway": gateway_info,
             "grounding_metadata": None
         }
 
@@ -112,17 +153,19 @@ def search_with_gemini(
         return {
             "success": False,
             "error": str(e),
-            "query": query
+            "query": query,
+            "gateway": gateway_info
         }
 
 
 def format_output(result: dict) -> str:
     """検索結果を整形して出力"""
     if not result.get("success"):
-        return f"エラー: {result.get('error', '不明なエラー')}"
+        return f"エラー: {result.get('error', '不明なエラー')}\n接続: {result.get('gateway', '不明')}"
 
     output = []
     output.append(f"検索クエリ: {result['query']}")
+    output.append(f"接続: {result.get('gateway', '不明')}")
     output.append("=" * 50)
     output.append(result.get('response', ''))
 
@@ -137,7 +180,11 @@ def format_output(result: dict) -> str:
 def main():
     if len(sys.argv) < 2:
         print("使用方法: python gemini_search.py \"検索クエリ\"")
-        print("\n環境変数 GEMINI_API_KEY を設定してください")
+        print("\n環境変数:")
+        print("  GEMINI_API_KEY         - Gemini API キー（必須）")
+        print("  CLOUDFLARE_ACCOUNT_ID  - Cloudflare アカウントID（オプション）")
+        print("  CLOUDFLARE_GATEWAY_ID  - Cloudflare Gateway ID（オプション）")
+        print("\nCloudflare環境変数が設定されていれば AI Gateway経由で接続します")
         sys.exit(1)
 
     query = " ".join(sys.argv[1:])
