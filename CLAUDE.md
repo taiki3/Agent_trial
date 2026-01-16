@@ -16,9 +16,10 @@ Agent_trial/
 ├── README.md          # ユーザー向けガイド
 ├── .claude/
 │   └── commands/      # カスタムスラッシュコマンド
-│       ├── create-agent.md   # /create-agent: 新規エージェント作成
-│       ├── list-agents.md    # /list-agents: エージェント一覧
-│       └── run-agent.md      # /run-agent: エージェント実行
+│       ├── create-agent.md      # /create-agent: 新規エージェント作成
+│       ├── list-agents.md       # /list-agents: エージェント一覧
+│       ├── run-agent.md         # /run-agent: エージェント実行
+│       └── python-uv-setup.md   # /python-uv-setup: Python環境構築
 ├── agents/            # ユーザー定義エージェントの保存先
 │   └── _template.md   # エージェント定義テンプレート
 └── examples/          # サンプルエージェント
@@ -77,3 +78,4 @@ Agent_trial/
 - `/create-agent` - 新しいエージェントを対話形式で作成
 - `/list-agents` - 作成済みエージェントの一覧を表示
 - `/run-agent <名前>` - 指定したエージェントを実行
+- `/python-uv-setup` - uvを使ってPython開発環境を構築
